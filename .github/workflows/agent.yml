@@ -37,7 +37,7 @@ jobs:
 
       - name: Install orchestrator
         # Replace with your orchestrator repo once you push it.
-        run: pip install "git+https://github.com/YOUR_USER/agent-orchestrator.git@main"
+        run: pip install "git+https://github.com/agentic-ai-ss262m/agent-orchestrator.git@main"
 
       - name: Run agent on issue
         env:
