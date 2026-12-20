@@ -1,0 +1,17 @@
+# Copy to the root of each project. Every key is optional.
+test_command: "pytest -q"
+setup_command: "pip install -e '.[dev]'"
+max_attempts: 3          # coder tries to get tests green this many times
+max_budget_usd: 5.0      # hard spend cap per issue
+max_turns: 40            # hard cap on agent turns per attempt
+max_changed_lines: 800   # refuse PRs bigger than this
+base_branch: main
+protected_paths:
+  - ".github/workflows/*"
+  - ".env*"
+  - "**/secrets/**"
+  - "orchestrator.yaml"
+project_notes: |
+  Describe conventions the agent should follow here, e.g.
+  - FastAPI app lives in app/, tests in tests/
+  - Use pydantic models for request bodies
