@@ -1,13 +1,8 @@
-# Copy to .github/workflows/ci.yml in each project (if it has no CI yet).
-# This is the independent check: the agent's own test run doesn't count
-# until this passes on the pull request.
 name: ci
-
 on:
   pull_request:
   push:
     branches: [main]
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,5 +11,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"   # adjust to your project
-      - run: pytest -q                 # keep in sync with test_command in orchestrator.yaml
+      - run: pip install -e ".[dev]"
+      - run: pytest -q

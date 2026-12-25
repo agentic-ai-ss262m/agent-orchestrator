@@ -1,7 +1,7 @@
 [project]
 name = "agent-orchestrator"
-version = "0.1.0"
-description = "Phase 1: GitHub issue -> coding agent -> tested pull request"
+version = "0.2.0"
+description = "GitHub issue -> plan -> code -> review -> tested pull request"
 requires-python = ">=3.10"
 dependencies = [
     "claude-agent-sdk>=0.1",
@@ -21,6 +21,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+orchestrator = ["templates/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

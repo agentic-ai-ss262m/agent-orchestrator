@@ -16,7 +16,7 @@ class ProjectConfig:
     setup_command: str | None = None
     # How many times the coder may try to get the tests green.
     max_attempts: int = 3
-    # Hard cap on agent spend per issue, in US dollars.
+    # Hard cap on coding + review spend per issue, in US dollars (an estimate on a subscription).
     max_budget_usd: float = 5.0
     # Hard cap on agent turns per attempt.
     max_turns: int = 40
@@ -29,8 +29,22 @@ class ProjectConfig:
     )
     base_branch: str = "main"
     branch_prefix: str = "agent/issue-"
-    # Free-text notes for the agent: conventions, architecture, gotchas.
+    # Free-text notes for the agents: conventions, architecture, gotchas.
     project_notes: str = ""
+
+    # --- Phase 2 ---
+    # Post a plan and wait for your approval before writing code.
+    require_plan: bool = True
+    # Issues with this label skip the plan and go straight to coding.
+    quick_label: str = "agent-quick"
+    plan_budget_usd: float = 1.0
+    plan_max_turns: int = 25
+    # Run a separate reviewer agent on the change before the PR opens.
+    review: bool = True
+    # How many times the coder may fix blocking review findings.
+    max_review_rounds: int = 1
+    review_budget_usd: float = 1.0
+    review_max_turns: int = 20
 
     @classmethod
     def load(cls, repo_dir: Path) -> "ProjectConfig":

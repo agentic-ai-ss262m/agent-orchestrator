@@ -1,0 +1,30 @@
+# orchestrator.yaml — settings for the agent in this repo. Every key is optional.
+
+# --- How to build and test this project
+test_command: "pytest -q"
+setup_command: "pip install -e '.[dev]'"
+
+# --- Safety limits
+max_attempts: 3          # coder tries to get tests green this many times
+max_budget_usd: 5.0      # spend cap per issue for coding + review (an estimate on a subscription)
+max_turns: 40            # cap on agent turns per coding try
+max_changed_lines: 800   # refuse PRs bigger than this
+protected_paths:
+  - ".github/workflows/*"
+  - ".env*"
+  - "**/secrets/**"
+  - "orchestrator.yaml"
+
+# --- Phase 2: plan first, then a separate reviewer
+require_plan: true       # post a plan and wait for /approve before coding
+quick_label: agent-quick # issues with this label skip the plan
+review: true             # reviewer agent checks the change before the PR opens
+max_review_rounds: 1     # coder may fix blocking review findings this many times
+
+base_branch: main
+
+# --- Notes every agent reads: conventions, architecture, gotchas
+project_notes: |
+  Describe this project for the agents, e.g.
+  - Code lives in src/, tests in tests/
+  - Use type hints; keep functions small

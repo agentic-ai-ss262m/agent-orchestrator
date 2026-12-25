@@ -1,4 +1,4 @@
-"""Git and GitHub operations. The agent never touches these; the orchestrator does."""
+"""Git and GitHub operations. The agents never touch these; the orchestrator does."""
 
 from __future__ import annotations
 
@@ -48,6 +48,10 @@ class LocalRepo:
                 lines += int(added) + int(deleted)
         return DiffStats(files=names, changed_lines=lines)
 
+    def diff_text(self) -> str:
+        sh(["git", "add", "-A"], self.path)
+        return sh(["git", "diff", "--cached"], self.path).stdout
+
     def commit_and_push(self, branch: str, message: str) -> None:
         sh(["git", "add", "-A"], self.path)
         sh(["git", "-c", "user.name=agent-orchestrator", "-c", "user.email=agent@users.noreply.github.com",
@@ -61,9 +65,12 @@ def protected_violations(files: list[str], patterns: list[str]) -> list[str]:
 
 class GitHub(Protocol):
     def get_issue(self, number: int) -> dict: ...
+    def list_comments(self, number: int) -> list[dict]: ...
     def open_pr(self, branch: str, base: str, title: str, body: str) -> str: ...
     def comment(self, issue: int, body: str) -> None: ...
+    def comment_pr(self, pr_url: str, body: str) -> None: ...
     def add_label(self, issue: int, label: str) -> None: ...
+    def remove_label(self, issue: int, label: str) -> None: ...
 
 
 class GhCli:
@@ -74,7 +81,14 @@ class GhCli:
 
     def get_issue(self, number: int) -> dict:
         out = sh(["gh", "issue", "view", str(number), "--json", "number,title,body,labels"], self.dir).stdout
-        return json.loads(out)
+        data = json.loads(out)
+        data["labels"] = [l["name"] for l in data.get("labels", [])]
+        return data
+
+    def list_comments(self, number: int) -> list[dict]:
+        out = sh(["gh", "api", "--paginate", f"repos/{{owner}}/{{repo}}/issues/{number}/comments",
+                  "--jq", ".[] | {body, author_association, created_at}"], self.dir).stdout
+        return [json.loads(line) for line in out.splitlines() if line.strip()]
 
     def open_pr(self, branch: str, base: str, title: str, body: str) -> str:
         existing = sh(["gh", "pr", "list", "--head", branch, "--json", "url"], self.dir).stdout
@@ -89,5 +103,11 @@ class GhCli:
     def comment(self, issue: int, body: str) -> None:
         sh(["gh", "issue", "comment", str(issue), "--body", body], self.dir)
 
+    def comment_pr(self, pr_url: str, body: str) -> None:
+        sh(["gh", "pr", "comment", pr_url, "--body", body], self.dir)
+
     def add_label(self, issue: int, label: str) -> None:
         sh(["gh", "issue", "edit", str(issue), "--add-label", label], self.dir, check=False)
+
+    def remove_label(self, issue: int, label: str) -> None:
+        sh(["gh", "issue", "edit", str(issue), "--remove-label", label], self.dir, check=False)
